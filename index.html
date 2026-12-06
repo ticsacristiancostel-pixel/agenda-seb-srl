@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendă electronică</title>
+    <style>
+        /* =========================================================
+           VARIABILE TEMĂ DAY & NIGHT
+           ========================================================= */
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-surface-2: #f8fafc;
+            --bg-surface-3: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-soft: #64748b;
+            --border-color: #cbd5e1;
+            --border-strong: #94a3b8;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-text: #ffffff;
+            --weekend-bg: #f8fafc;
+            --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.06);
+            --holiday-bg-top: #ffe4e6;
+            --holiday-bg-bottom: #fecdd3;
+            --holiday-border: #f43f5e;
+            --holiday-accent: #e11d48;
+            --holiday-dark: #9f1239;
+        }
+
+        html.dark {
+            --bg-page: #0b1120;
+            --bg-surface: #111827;
+            --bg-surface-2: #1e293b;
+            --bg-surface-3: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --text-soft: #94a3b8;
+            --border-color: #334155;
+            --border-strong: #475569;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --primary-text: #ffffff;
+            --weekend-bg: #0f172a;
+            --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.45);
+            --holiday-bg-top: rgba(159, 18, 57, 0.72);
+            --holiday-bg-bottom: rgba(136, 19, 55, 0.56);
+            --holiday-border: #fb7185;
+            --holiday-accent: #f43f5e;
+            --holiday-dark: #fecdd3;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.45;
+            overflow-x: hidden;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .hidden { display: none !important; }
+
+        button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .app-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .app-container { padding: 20px 24px 36px; }
+        }
+
+        .card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: var(--shadow-card);
+        }
+
+        /* =========================================================
+           ANTET
+           ========================================================= */
+        .header-card { padding: 16px; margin-bottom: 14px; }
+
+        @media (min-width: 640px) {
+            .header-card { padding: 20px 24px; margin-bottom: 18px; }
+        }
+
+        .header-top {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        @media (min-width: 900px) {
+            .header-top { flex-direction: row; align-items: center; justify-content: space-between; }
+        }
+
+        .brand-row { display: flex; align-items: flex-start; gap: 12px; }
+
+        .brand-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            flex-shrink: 0;
+            box-shadow: 0 3px 0 #1e3a8a, 0 6px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .app-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+        }
+
+        @media (min-width: 640px) { .app-title { font-size: 25px; } }
+
+        .author-note {
+            margin: 3px 0 4px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .subtitle-note {
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .header-actions-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.15s ease;
+        }
+
+        .header-actions.collapsed { display: none; }
+
+        .btn-actions-toggle { font-weight: 800; }
+
+        .btn-actions-toggle[aria-expanded="false"] {
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+            border-color: #1d4ed8;
+            color: #ffffff;
+            box-shadow: 0 2px 0 #1e40af;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 40px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface-2);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn:hover { background-color: var(--bg-surface-3); transform: translateY(-1px); }
+        .btn:active { transform: translateY(1px); }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+            border-color: #1d4ed8;
+            color: #ffffff;
+            box-shadow: 0 2px 0 #1e40af;
+        }
+
+        .btn-primary:hover { background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); }
+
+        .btn-export {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            border-color: #047857;
+            color: #ffffff;
+            box-shadow: 0 2px 0 #065f46;
+        }
+
+        .btn-export:hover { background: linear-gradient(180deg, #059669 0%, #047857 100%); }
+
+        .btn-edit-mode {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%) !important;
+            border-color: #b45309 !important;
+            box-shadow: 0 2px 0 #92400e !important;
+        }
+
+        /* =========================================================
+           NAVIGARE LUNARĂ
+           ========================================================= */
+        .nav-bar {
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            border-radius: 14px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .nav-bar { flex-direction: row; align-items: center; justify-content: space-between; }
+        }
+
+        .month-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        @media (min-width: 768px) { .month-controls { justify-content: flex-start; } }
+
+        .month-select {
+            min-height: 40px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface-2);
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            flex: 1;
+            min-width: 190px;
+        }
+
+        .view-toggle {
+            display: inline-flex;
+            padding: 3px;
+            border-radius: 11px;
+            background-color: var(--bg-surface-2);
+            border: 1px solid var(--border-color);
+            align-self: flex-start;
+        }
+
+        .view-btn {
+            min-height: 34px;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .view-btn.active { background-color: var(--primary); color: #ffffff; }
+
+        /* =========================================================
+           CARDURI REZUMAT (GRILĂ / LISTĂ COMPACTĂ + MINIMALIZARE)
+           ========================================================= */
+        .summary-wrap {
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+
+        @media (min-width: 640px) {
+            .summary-wrap { padding: 14px 18px; margin-bottom: 18px; }
+        }
+
+        .summary-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .summary-wrap.collapsed .summary-toolbar {
+            margin-bottom: 0;
+        }
+
+        .summary-wrap.collapsed .summary-grid {
+            display: none;
+        }
+
+        .summary-title-label {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .summary-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        @media (min-width: 768px) {
+            .summary-grid { grid-template-columns: repeat(5, 1fr); gap: 12px; }
+        }
+
+        .summary-grid.list-mode {
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+
+        .summary-grid.list-mode .stat-card {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 10px;
+        }
+
+        .summary-grid.list-mode .stat-card .stat-label {
+            flex: 1 1 170px;
+        }
+
+        .summary-grid.list-mode .stat-card .stat-value {
+            margin-top: 0;
+            font-size: 17px;
+            order: 2;
+        }
+
+        .summary-grid.list-mode .stat-card .stat-sub {
+            margin-top: 0;
+            font-size: 12px;
+            order: 3;
+            min-width: 155px;
+            text-align: right;
+        }
+
+        .stat-card {
+            padding: 14px 16px;
+            border-radius: 14px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-soft);
+        }
+
+        .stat-value { margin-top: 4px; font-size: 20px; font-weight: 800; color: var(--text-main); }
+
+        @media (min-width: 640px) { .stat-value { font-size: 24px; } }
+
+        .stat-sub { margin-top: 2px; font-size: 11px; color: var(--text-muted); }
+
+        .stat-exam .stat-value { color: #e11d48; }
+        .stat-session .stat-value { color: #2563eb; }
+        .stat-sessionc .stat-value { color: #059669; }
+        .stat-total .stat-value { color: var(--primary); }
+
+        html.dark .stat-exam .stat-value { color: #fb7185; }
+        html.dark .stat-session .stat-value { color: #60a5fa; }
+        html.dark .stat-sessionc .stat-value { color: #34d399; }
+
+        /* =========================================================
+           LEGENDĂ
+           ========================================================= */
+        .legend-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            border-radius: 12px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            font-size: 12px;
+        }
+
+        .legend-items { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+        .dot-rose { background-color: #e11d48; }
+        .dot-blue { background-color: #2563eb; }
+        .dot-emerald { background-color: #059669; }
+
+        /* =========================================================
+           GRILĂ CALENDAR
+           ========================================================= */
+        .calendar-card { padding: 10px; margin-bottom: 18px; }
+
+        @media (min-width: 640px) { .calendar-card { padding: 16px; } }
+
+        .weekdays-row {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 6px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        @media (min-width: 640px) { .weekdays-row { gap: 10px; } }
+
+        .weekday-label {
+            padding: 6px 2px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-soft);
+        }
+
+        @media (min-width: 640px) { .weekday-label { font-size: 12px; } }
+
+        .weekday-short { display: inline; }
+        .weekday-full { display: none; }
+
+        @media (min-width: 640px) {
+            .weekday-short { display: none; }
+            .weekday-full { display: inline; }
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        @media (min-width: 640px) { .days-grid { gap: 10px; } }
+
+        .empty-cell {
+            min-height: 78px;
+            border-radius: 12px;
+            background-color: var(--bg-surface-2);
+            border: 1px dashed var(--border-color);
+            opacity: 0.45;
+        }
+
+        @media (min-width: 640px) { .empty-cell { min-height: 118px; } }
+
+        .cal-cell {
+            position: relative;
+            min-height: 82px;
+            padding: 6px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-surface-2) 100%);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            user-select: none;
+            touch-action: manipulation;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.7),
+                0 3px 0 var(--border-strong),
+                0 6px 12px rgba(15, 23, 42, 0.08);
+            transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+        }
+
+        html.dark .cal-cell {
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.08),
+                0 3px 0 #090d16,
+                0 7px 14px rgba(0, 0, 0, 0.45);
+        }
+
+        @media (min-width: 640px) {
+            .cal-cell {
+                min-height: 122px;
+                padding: 9px;
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+                    0 4px 0 var(--border-strong),
+                    0 8px 16px rgba(15, 23, 42, 0.1);
+            }
+
+            html.dark .cal-cell {
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                    0 4px 0 #090d16,
+                    0 9px 18px rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        .cal-cell.weekend { background: linear-gradient(180deg, var(--weekend-bg) 0%, var(--bg-surface-2) 100%); }
+
+        .cal-cell:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.85),
+                0 6px 0 var(--border-strong),
+                0 12px 20px rgba(37, 99, 235, 0.16);
+        }
+
+        .cal-cell:active {
+            transform: translateY(2px);
+            box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.14), 0 1px 0 var(--border-strong);
+        }
+
+        .cell-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .day-num {
+            min-width: 30px;
+            height: 30px;
+            padding: 0 6px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 900;
+            line-height: 1;
+            color: var(--text-main);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 0 rgba(15, 23, 42, 0.08);
+        }
+
+        @media (min-width: 640px) {
+            .day-num { min-width: 36px; height: 36px; font-size: 20px; border-radius: 10px; }
+        }
+
+        .day-num.sat { color: #2563eb; }
+        .day-num.sun { color: #e11d48; }
+        html.dark .day-num.sat { color: #60a5fa; }
+        html.dark .day-num.sun { color: #fb7185; }
+
+        .day-num.today-ring {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary), 0 2px 0 var(--primary);
+        }
+
+        .add-plus-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 800;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .add-plus-btn::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+        }
+
+        @media (min-width: 640px) {
+            .add-plus-btn { width: 28px; height: 28px; font-size: 16px; }
+        }
+
+        .cal-cell:hover .add-plus-btn {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        /* =========================================================
+           SĂRBĂTORI LEGALE
+           ========================================================= */
+        .cal-cell.legal-holiday {
+            background: linear-gradient(180deg, var(--holiday-bg-top) 0%, var(--holiday-bg-bottom) 100%);
+            border-color: var(--holiday-border);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.8),
+                0 3px 0 #e11d48,
+                0 7px 14px rgba(225, 29, 72, 0.22);
+        }
+
+        html.dark .cal-cell.legal-holiday {
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                0 3px 0 #881337,
+                0 8px 16px rgba(190, 18, 60, 0.45);
+        }
+
+        .day-num.legal-day-num {
+            background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%);
+            color: #ffffff;
+            border-color: #be123c;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 0 #9f1239;
+        }
+
+        .holiday-tag-mobile {
+            display: block;
+            font-size: 8px;
+            font-weight: 800;
+            padding: 2px 3px;
+            border-radius: 4px;
+            background-color: #e11d48;
+            color: #ffffff;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        @media (min-width: 640px) { .holiday-tag-mobile { display: none; } }
+
+        .holiday-tag-desktop { display: none; }
+
+        @media (min-width: 640px) {
+            .holiday-tag-desktop {
+                display: block;
+                font-size: 10px;
+                font-weight: 800;
+                padding: 3px 6px;
+                margin-bottom: 4px;
+                border-radius: 6px;
+                background-color: #e11d48;
+                color: #ffffff;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+
+        /* =========================================================
+           INSIGNE EVENIMENTE
+           ========================================================= */
+        .mobile-badges {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-top: 4px;
+        }
+
+        @media (min-width: 640px) { .mobile-badges { display: none; } }
+
+        .m-pill {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1px 4px;
+            border-radius: 4px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .m-pill-exam { background-color: #ffe4e6; color: #9f1239; }
+        .m-pill-session { background-color: #dbeafe; color: #1e40af; }
+        .m-pill-sessionc { background-color: #d1fae5; color: #065f46; }
+
+        html.dark .m-pill-exam { background-color: rgba(225, 29, 72, 0.35); color: #fecdd3; }
+        html.dark .m-pill-session { background-color: rgba(37, 99, 235, 0.35); color: #bfdbfe; }
+        html.dark .m-pill-sessionc { background-color: rgba(5, 150, 105, 0.35); color: #a7f3d0; }
+
+        .desktop-events { display: none; }
+
+        @media (min-width: 640px) {
+            .desktop-events {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+                margin-top: 6px;
+            }
+        }
+
+        .d-pill {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .d-pill-exam { background-color: #ffe4e6; color: #9f1239; border-left: 3px solid #e11d48; }
+        .d-pill-session { background-color: #dbeafe; color: #1e40af; border-left: 3px solid #2563eb; }
+        .d-pill-sessionc { background-color: #d1fae5; color: #065f46; border-left: 3px solid #059669; }
+
+        html.dark .d-pill-exam { background-color: rgba(225, 29, 72, 0.28); color: #fecdd3; border-left-color: #fb7185; }
+        html.dark .d-pill-session { background-color: rgba(37, 99, 235, 0.28); color: #bfdbfe; border-left-color: #60a5fa; }
+        html.dark .d-pill-sessionc { background-color: rgba(5, 150, 105, 0.28); color: #a7f3d0; border-left-color: #34d399; }
+
+        /* =========================================================
+           LISTĂ ZILE
+           ========================================================= */
+        .day-list-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .list-day-card {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-surface-2) 100%);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 3px 0 var(--border-strong), 0 6px 12px rgba(15, 23, 42, 0.08);
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .list-day-card.legal-holiday {
+            background: linear-gradient(180deg, var(--holiday-bg-top) 0%, var(--holiday-bg-bottom) 100%);
+            border-color: var(--holiday-border);
+            box-shadow: 0 3px 0 #e11d48, 0 6px 12px rgba(225, 29, 72, 0.2);
+        }
+
+        .list-day-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .list-day-left { display: flex; align-items: center; gap: 10px; }
+
+        .holiday-list-pill {
+            display: inline-block;
+            margin-top: 3px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            background-color: #e11d48;
+            color: #ffffff;
+        }
+
+        .list-items {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .list-item-row {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 8px;
+            border-radius: 8px;
+            background-color: var(--bg-surface-2);
+            border: 1px solid var(--border-color);
+        }
+
+        /* =========================================================
+           BILANȚ — cu suport de minimalizare
+           ========================================================= */
+        .closing-card { padding: 18px; margin-bottom: 16px; }
+
+        @media (min-width: 640px) { .closing-card { padding: 22px 24px; } }
+
+        .closing-header {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        @media (min-width: 768px) {
+            .closing-header { flex-direction: row; align-items: center; justify-content: space-between; }
+        }
+
+        .closing-header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .closing-title { margin: 0; font-size: 18px; font-weight: 800; }
+        .closing-sub { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+
+        .closing-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        @media (min-width: 768px) { .closing-grid { grid-template-columns: repeat(3, 1fr); } }
+
+        .closing-box {
+            padding: 14px;
+            border-radius: 12px;
+            background-color: var(--bg-surface-2);
+            border: 1px solid var(--border-color);
+        }
+
+        .closing-card.collapsed .closing-grid { display: none; }
+        .closing-card.collapsed .closing-sub { display: none; }
+        .closing-card.collapsed .closing-header {
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .site-footer {
+            margin-top: 18px;
+            padding: 14px 18px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            box-shadow: var(--shadow-card);
+        }
+
+        /* =========================================================
+           MODAL
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background-color: rgba(15, 23, 42, 0.65);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0;
+        }
+
+        @media (min-width: 640px) {
+            .modal-backdrop { align-items: center; padding: 16px; }
+        }
+
+        .modal-panel {
+            width: 100%;
+            max-width: 620px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 20px 20px 0 0;
+            padding: 18px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+        }
+
+        @media (min-width: 640px) {
+            .modal-panel { border-radius: 18px; padding: 22px; }
+        }
+
+        .modal-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-holiday-banner {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background-color: #ffe4e6;
+            border: 1px solid #fda4af;
+            color: #9f1239;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        html.dark .modal-holiday-banner {
+            background-color: rgba(159, 18, 57, 0.55);
+            border-color: rgba(251, 113, 133, 0.45);
+            color: #fecdd3;
+        }
+
+        .cat-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 14px 0;
+        }
+
+        .cat-tab {
+            padding: 10px 6px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface-2);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .cat-tab.active-exam { background-color: #e11d48; border-color: #be123c; color: #ffffff; }
+        .cat-tab.active-session { background-color: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+        .cat-tab.active-sessionc { background-color: #059669; border-color: #047857; color: #ffffff; }
+
+        .cat-tab:disabled { cursor: not-allowed; }
+
+        .form-group { margin-bottom: 12px; }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--text-muted);
+        }
+
+        .optional-tag {
+            color: var(--text-soft);
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface-2);
+            color: var(--text-main);
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .entry-list-box {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .entry-card {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background-color: var(--bg-surface-2);
+            border: 1px solid var(--border-color);
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .entry-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .delete-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #fecdd3;
+            background-color: #ffe4e6;
+            color: #be123c;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .delete-btn:hover { background-color: #fecdd3; }
+
+        html.dark .delete-btn {
+            background-color: rgba(225, 29, 72, 0.35);
+            border-color: rgba(251, 113, 133, 0.5);
+            color: #fecdd3;
+        }
+
+        .edit-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
+            background-color: #dbeafe;
+            color: #1e40af;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .edit-btn:hover { background-color: #bfdbfe; }
+
+        html.dark .edit-btn {
+            background-color: rgba(37, 99, 235, 0.35);
+            border-color: rgba(96, 165, 250, 0.5);
+            color: #bfdbfe;
+        }
+
+        /* =========================================================
+           TOAST CU ACȚIUNE
+           ========================================================= */
+        .toast-msg {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            left: 18px;
+            z-index: 80;
+            padding: 10px 16px;
+            border-radius: 10px;
+            background-color: #0f172a;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            max-width: 440px;
+        }
+
+        @media (min-width: 640px) {
+            .toast-msg { left: auto; min-width: 280px; }
+        }
+
+        .toast-action {
+            padding: 5px 12px;
+            border-radius: 6px;
+            background-color: #3b82f6;
+            color: #ffffff;
+            border: none;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .toast-action:hover { background-color: #2563eb; }
+
+        .fallback-error {
+            margin: 16px auto;
+            max-width: 720px;
+            padding: 16px;
+            border-radius: 12px;
+            background-color: #ffe4e6;
+            border: 1px solid #f43f5e;
+            color: #881337;
+            font-weight: 700;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+            .cal-cell:hover { transform: none; }
+        }
+
+        /* =========================================================
+           FIRMĂ, REMINDERE, CATEGORII NOI
+           ========================================================= */
+        .company-note {
+            margin: 2px 0 0;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            color: var(--text-main);
+        }
+
+        .dot-amber { background-color: #d97706; }
+        .stat-reminder .stat-value { color: #d97706; }
+        html.dark .stat-reminder .stat-value { color: #fbbf24; }
+
+        .m-pill-reminder { background-color: #fef3c7; color: #92400e; }
+        html.dark .m-pill-reminder { background-color: rgba(217, 119, 6, 0.35); color: #fde68a; }
+        .d-pill-reminder { background-color: #fef3c7; color: #92400e; border-left: 3px solid #d97706; }
+        html.dark .d-pill-reminder { background-color: rgba(217, 119, 6, 0.28); color: #fde68a; border-left-color: #fbbf24; }
+        .cat-tab.active-reminder { background-color: #d97706; border-color: #b45309; color: #ffffff; }
+
+        .cat-tabs { grid-template-columns: repeat(2, 1fr); }
+        @media (min-width: 640px) {
+            .cat-tabs { grid-template-columns: repeat(4, 1fr); }
+        }
+        @media (min-width: 768px) {
+            .summary-grid:not(.list-mode) { grid-template-columns: repeat(5, 1fr); }
+            .closing-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div id="fallbackError" class="fallback-error hidden"></div>
+
+    <div class="app-container" id="appRoot">
+        <header class="card header-card">
+            <div class="header-top">
+                <div class="brand-row">
+                    <div class="brand-badge" aria-hidden="true">🚗</div>
+                    <div>
+                        <h1 class="app-title">Agendă electronică</h1>
+                        <div class="company-note">Steering Experience Auto SRL</div>
+                        <p class="subtitle-note">Planificare examene, ședințe auto (cat. B și C), remindere ITP / asigurare, bilanț lunar, backup și export</p>
+                    </div>
+                </div>
+
+                <div class="header-actions-wrap">
+                    <button type="button" id="headerActionsToggleBtn" class="btn btn-actions-toggle"
+                            aria-expanded="true" aria-controls="headerActionsGroup"
+                            title="Arată / ascunde acțiunile">
+                        <span id="headerActionsIcon">▾</span>
+                        <span id="headerActionsLabel">Acțiuni</span>
+                    </button>
+
+                    <div class="header-actions" id="headerActionsGroup">
+                        <button type="button" id="exportTxtBtn" class="btn btn-export">📄 Exportă luna (.txt)</button>
+                        <button type="button" id="backupJsonBtn" class="btn">💾 Backup JSON</button>
+                        <button type="button" id="importJsonBtn" class="btn">📥 Import JSON</button>
+                        <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
+                        <button type="button" id="themeToggleBtn" class="btn">
+                            <span id="themeIcon">🌙</span>
+                            <span id="themeLabel">Mod Night</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="card summary-wrap" id="summaryCard" aria-label="Rezumatul lunii selectate">
+            <div class="summary-toolbar">
+                <span class="summary-title-label">📊 Rezumat lunar</span>
+                <div class="summary-controls">
+                    <div class="view-toggle" role="group" aria-label="Mod afișare rezumat">
+                        <button type="button" id="summaryGridBtn" class="view-btn active">▦ Grilă / Coloane</button>
+                        <button type="button" id="summaryListBtn" class="view-btn">☰ Compact pe rânduri</button>
+                    </div>
+                    <button type="button" id="summaryToggleBtn" class="btn" aria-expanded="true" aria-controls="summaryGrid"
+                            title="Minimalizează / extinde rezumatul">
+                        <span id="summaryToggleIcon">▲</span>
+                        <span id="summaryToggleLabel">Minimalizează</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="summary-grid" id="summaryGrid">
+                <div class="stat-card stat-exam">
+                    <div class="stat-label">Total examene</div>
+                    <div class="stat-value" id="summaryExamsCount">0</div>
+                    <div class="stat-sub" id="summaryExamsEntries">0 înregistrări</div>
+                </div>
+                <div class="stat-card stat-session">
+                    <div class="stat-label">Ședințe auto cat. B</div>
+                    <div class="stat-value" id="summarySessionsCount">0</div>
+                    <div class="stat-sub" id="summarySessionsEntries">0 înregistrări</div>
+                </div>
+                <div class="stat-card stat-sessionc">
+                    <div class="stat-label">Ședințe auto cat. C</div>
+                    <div class="stat-value" id="summarySessionsCCount">0</div>
+                    <div class="stat-sub" id="summarySessionsCEntries">0 înregistrări</div>
+                </div>
+                <div class="stat-card stat-reminder">
+                    <div class="stat-label">Remindere ITP / Asigurare</div>
+                    <div class="stat-value" id="summaryRemindersCount">0</div>
+                    <div class="stat-sub" id="summaryRemindersSub">ITP: 0 • Asigurare: 0</div>
+                </div>
+                <div class="stat-card stat-total">
+                    <div class="stat-label">Luna activă</div>
+                    <div class="stat-value" id="summaryActiveMonth" style="font-size: 17px;">Decembrie 2026</div>
+                    <div class="stat-sub" id="summaryActiveDays">31 zile calendaristice</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="legend-bar">
+            <div class="legend-items">
+                <span class="legend-item"><span class="dot dot-rose"></span> Planificare examen</span>
+                <span class="legend-item"><span class="dot dot-blue"></span> Ședință auto cat. B</span>
+                <span class="legend-item"><span class="dot dot-emerald"></span> Ședință auto cat. C</span>
+                <span class="legend-item"><span class="dot dot-amber"></span> Reminder ITP / Asigurare</span>
+                <span class="legend-item" style="color: #e11d48; font-weight: 800;"><span class="dot dot-rose"></span> Zi liberă legală în România</span>
+            </div>
+            <div style="color: var(--text-soft); font-size: 11px;">Apasă pe orice zi • ESC închide modulul</div>
+        </div>
+
+        <div class="nav-bar" aria-label="Navigare lună și mod afișare">
+            <div class="month-controls">
+                <button type="button" id="prevMonthBtn" class="btn" aria-label="Luna anterioară">◀</button>
+                <select id="monthSelect" class="month-select" aria-label="Selectează luna"></select>
+                <button type="button" id="nextMonthBtn" class="btn" aria-label="Luna următoare">▶</button>
+                <button type="button" id="todayBtn" class="btn btn-primary">Azi</button>
+            </div>
+
+            <div class="view-toggle" role="group" aria-label="Mod afișare calendar">
+                <button type="button" id="gridViewBtn" class="view-btn active">📅 Grilă lunară</button>
+                <button type="button" id="listViewBtn" class="view-btn">📋 Listă pe zile</button>
+            </div>
+        </div>
+
+        <section id="calendarGridSection" class="card calendar-card" aria-label="Calendar lunar">
+            <div class="weekdays-row">
+                <div class="weekday-label"><span class="weekday-short">L</span><span class="weekday-full">Luni</span></div>
+                <div class="weekday-label"><span class="weekday-short">M</span><span class="weekday-full">Marți</span></div>
+                <div class="weekday-label"><span class="weekday-short">M</span><span class="weekday-full">Miercuri</span></div>
+                <div class="weekday-label"><span class="weekday-short">J</span><span class="weekday-full">Joi</span></div>
+                <div class="weekday-label"><span class="weekday-short">V</span><span class="weekday-full">Vineri</span></div>
+                <div class="weekday-label" style="color:#2563eb;"><span class="weekday-short">S</span><span class="weekday-full">Sâmbătă</span></div>
+                <div class="weekday-label" style="color:#e11d48;"><span class="weekday-short">D</span><span class="weekday-full">Duminică</span></div>
+            </div>
+            <div id="daysGrid" class="days-grid"></div>
+        </section>
+
+        <section id="dayListSection" class="day-list-wrap hidden" aria-label="Listă zile pe lună"></section>
+
+        <section class="card closing-card" id="closingCard" aria-label="Bilanț sfârșit de lună">
+            <div class="closing-header">
+                <div>
+                    <h2 class="closing-title" id="closingTitle">Bilanț Sfârșit de Lună — Decembrie 2026</h2>
+                    <p class="closing-sub">Contabilizare automată la finalul lunii • Program realizat de Țîcșa Cristian Costel</p>
+                </div>
+                <div class="closing-header-actions">
+                    <button type="button" id="closingExportBtn" class="btn btn-export">⬇ Descarcă raportul lunii (.txt)</button>
+                    <button type="button" id="closingToggleBtn" class="btn" aria-expanded="true" aria-controls="closingGrid"
+                            title="Minimalizează / extinde bilanțul">
+                        <span id="closingToggleIcon">▲</span>
+                        <span id="closingToggleLabel">Minimalizează</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="closing-grid" id="closingGrid">
+                <div class="closing-box">
+                    <div class="stat-label" style="color:#e11d48;">Contabilitate examene auto</div>
+                    <div style="margin-top:8px;font-size:14px;font-weight:700;">Total examene: <span id="closingExamsTotal" style="font-size:18px;font-weight:900;">0</span></div>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Înregistrări examene: <span id="closingExamsEntries">0</span></div>
+                </div>
+                <div class="closing-box">
+                    <div class="stat-label" style="color:#2563eb;">Ședințe auto cat. B</div>
+                    <div style="margin-top:8px;font-size:14px;font-weight:700;">Total ședințe B: <span id="closingSessionsTotal" style="font-size:18px;font-weight:900;">0</span></div>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Înregistrări ședințe B: <span id="closingSessionsEntries">0</span></div>
+                </div>
+                <div class="closing-box">
+                    <div class="stat-label" style="color:#059669;">Ședințe auto cat. C</div>
+                    <div style="margin-top:8px;font-size:14px;font-weight:700;">Total ședințe C: <span id="closingSessionsCTotal" style="font-size:18px;font-weight:900;">0</span></div>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Înregistrări ședințe C: <span id="closingSessionsCEntries">0</span></div>
+                </div>
+                <div class="closing-box">
+                    <div class="stat-label" style="color:#d97706;">Remindere ITP / Asigurare</div>
+                    <div style="margin-top:8px;font-size:14px;font-weight:700;">Total remindere: <span id="closingRemindersTotal" style="font-size:18px;font-weight:900;">0</span></div>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:4px;" id="closingRemindersSub">ITP: 0 • Asigurare: 0</div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="site-footer">
+            Pagină web realizată de Țîcșa Cristian Costel © Toate drepturile rezervate
+        </footer>
+    </div>
+
+    <div id="dayModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalDateTitle">
+        <div class="modal-panel">
+            <div class="modal-top">
+                <div>
+                    <div style="font-size:11px;font-weight:800;color:var(--primary);text-transform:uppercase;">Agendă</div>
+                    <h3 id="modalDateTitle" style="margin:2px 0 0;font-size:18px;font-weight:800;">Data selectată</h3>
+                    <div id="modalHolidayBanner" class="modal-holiday-banner hidden">
+                        🇷🇴 Zi liberă legală în România: <span id="modalHolidayName"></span>
+                    </div>
+                </div>
+                <button type="button" id="closeModalBtn" class="btn" aria-label="Închide">✕</button>
+            </div>
+
+            <div class="cat-tabs" role="tablist">
+                <button type="button" id="tabExam" class="cat-tab active-exam">Planificare examen</button>
+                <button type="button" id="tabSession" class="cat-tab">Planificare ședință auto — cat. B</button>
+                <button type="button" id="tabSessionC" class="cat-tab">Planificare ședință auto — cat. C</button>
+                <button type="button" id="tabReminder" class="cat-tab">⏰ Reminder ITP / Asigurare</button>
+            </div>
+
+            <form id="entryForm" novalidate>
+                <div id="fieldsExam">
+                    <div class="form-group">
+                        <label class="form-label" for="examCountInput">Număr examene (contabilizat la sfârșit de lună)</label>
+                        <input type="number" id="examCountInput" class="form-input" min="1" max="99" step="1" value="1" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="examStudentInput">Nume cursant / categorie / oră <span class="optional-tag">(opțional)</span></label>
+                        <input type="text" id="examStudentInput" class="form-input" maxlength="120" placeholder="Ex: Popescu Andrei — Cat. B, ora 08:30">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="examNotesInput">Traseu / sală / observații <span class="optional-tag">(opțional)</span></label>
+                        <textarea id="examNotesInput" rows="2" maxlength="300" class="form-textarea" placeholder="Ex: Poligon / Traseu centru, examinator..."></textarea>
+                    </div>
+                </div>
+
+                <div id="fieldsSession" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label" for="sessionCountInput">Număr ședințe auto cat. B (contabilizat la sfârșit de lună)</label>
+                        <input type="number" id="sessionCountInput" class="form-input" min="1" max="99" step="1" value="1" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sessionStudentInput">Nume cursant / oră <span class="optional-tag">(opțional)</span></label>
+                        <input type="text" id="sessionStudentInput" class="form-input" maxlength="120" placeholder="Ex: Ionescu Maria — ora 14:00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sessionNotesInput">Traseu / manevre / detalii <span class="optional-tag">(opțional)</span></label>
+                        <textarea id="sessionNotesInput" rows="2" maxlength="300" class="form-textarea" placeholder="Ex: Parcări laterale, sensuri giratorii..."></textarea>
+                    </div>
+                </div>
+
+                <div id="fieldsSessionC" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label" for="sessionCCountInput">Număr ședințe auto cat. C (contabilizat la sfârșit de lună)</label>
+                        <input type="number" id="sessionCCountInput" class="form-input" min="1" max="99" step="1" value="1" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sessionCStudentInput">Nume cursant / oră <span class="optional-tag">(opțional)</span></label>
+                        <input type="text" id="sessionCStudentInput" class="form-input" maxlength="120" placeholder="Ex: Dumitru Vasile — ora 10:00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sessionCNotesInput">Traseu / manevre / detalii <span class="optional-tag">(opțional)</span></label>
+                        <textarea id="sessionCNotesInput" rows="2" maxlength="300" class="form-textarea" placeholder="Ex: Marșarier, urcare rampă, remorcă..."></textarea>
+                    </div>
+                </div>
+
+                <div id="fieldsReminder" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label" for="reminderTypeInput">Tip reminder (data zilei selectate = data expirării)</label>
+                        <select id="reminderTypeInput" class="form-input">
+                            <option value="ITP">Expirare ITP</option>
+                            <option value="Asigurare">Expirare Asigurare</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reminderPlateInput">Număr de înmatriculare <span class="optional-tag">(opțional)</span></label>
+                        <input type="text" id="reminderPlateInput" class="form-input" maxlength="15" placeholder="Ex: SV 12 ABC" style="text-transform:uppercase;">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reminderNotesInput">Observații <span class="optional-tag">(opțional)</span></label>
+                        <textarea id="reminderNotesInput" rows="2" maxlength="300" class="form-textarea" placeholder="Ex: Dacia Logan școală, programare la stația ITP..."></textarea>
+                    </div>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap;">
+                    <button type="button" id="cancelEditBtn" class="btn hidden">✕ Anulează editare</button>
+                    <button type="button" id="cancelModalBtn" class="btn">Închide</button>
+                    <button type="submit" id="submitEntryBtn" class="btn btn-primary">+ Salvează în zi</button>
+                </div>
+            </form>
+
+            <div class="entry-list-box">
+                <div style="font-size:13px;font-weight:800;margin-bottom:8px;">
+                    Înregistrări în această zi (<span id="modalEntriesCount">0</span>)
+                </div>
+                <div id="modalEntriesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastBox" class="toast-msg hidden" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            window.addEventListener('error', function (event) {
+                var box = document.getElementById('fallbackError');
+                if (box && event && event.message) {
+                    box.textContent = 'A apărut o eroare de rulare: ' + event.message;
+                    box.classList.remove('hidden');
+                }
+            });
+
+            // =========================================================
+            // STOCARE SIGURĂ
+            // =========================================================
+            var memoryStore = {};
+            function safeGetItem(key) {
+                try {
+                    if (window.localStorage) return window.localStorage.getItem(key);
+                } catch (err) { /* ignore */ }
+                return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+            }
+
+            function safeSetItem(key, value) {
+                memoryStore[key] = String(value);
+                try {
+                    if (window.localStorage) {
+                        window.localStorage.setItem(key, String(value));
+                        return true;
+                    }
+                } catch (err) {
+                    showToast('⚠️ Salvare locală eșuată — exportă un backup JSON!');
+                    return false;
+                }
+                return true;
+            }
+
+            var STORAGE_DATA_KEY = 'agenda_auto_2026_2027_entries_v3';
+            var STORAGE_THEME_KEY = 'agenda_auto_2026_2027_theme_v3';
+            var STORAGE_CLOSING_COLLAPSED = 'agenda_closing_collapsed_v1';
+            var STORAGE_ACTIONS_COLLAPSED = 'agenda_header_actions_collapsed_v1';
+            var STORAGE_SUMMARY_COLLAPSED = 'agenda_summary_collapsed_v1';
+            var STORAGE_SUMMARY_VIEW = 'agenda_summary_view_v1';
+
+            var MONTHS_RO = ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie',
+                'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'];
+
+            var DAYS_RO = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'];
+
+            // =========================================================
+            // PERIOADĂ DINAMICĂ
+            // =========================================================
+            function generatePeriods() {
+                var now = new Date();
+                var cy = now.getFullYear();
+                var startYear = 2026, startMonth = 10;
+                var endYear = 2027, endMonth = 11;
+
+                if (cy < startYear || (cy === startYear && now.getMonth() < startMonth)) {
+                    startYear = cy; startMonth = 0;
+                }
+                if (cy > endYear || (cy === endYear && now.getMonth() > endMonth)) {
+                    endYear = cy; endMonth = 11;
+                }
+
+                var periods = [];
+                for (var y = startYear; y <= endYear; y++) {
+                    var mStart = (y === startYear) ? startMonth : 0;
+                    var mEnd = (y === endYear) ? endMonth : 11;
+                    for (var m = mStart; m <= mEnd; m++) {
+                        periods.push({ year: y, month: m });
+                    }
+                }
+                return periods;
+            }
+
+            var CALENDAR_PERIODS = generatePeriods();
+
+            // =========================================================
+            // SĂRBĂTORI LEGALE ROMÂNIA
+            // =========================================================
+            var ROMANIAN_LEGAL_HOLIDAYS = {
+                '2025-01-01': 'Anul Nou', '2025-01-02': 'A doua zi după Anul Nou',
+                '2025-01-06': 'Boboteaza', '2025-01-07': 'Sfântul Ioan Botezătorul',
+                '2025-01-24': 'Ziua Unirii Principatelor Române',
+                '2025-04-18': 'Vinerea Mare', '2025-04-20': 'Paștele - prima zi', '2025-04-21': 'Paștele - a doua zi',
+                '2025-05-01': 'Ziua Muncii', '2025-06-01': 'Ziua Copilului',
+                '2025-06-08': 'Rusaliile - prima zi', '2025-06-09': 'Rusaliile - a doua zi',
+                '2025-08-15': 'Adormirea Maicii Domnului',
+                '2025-11-30': 'Sfântul Andrei', '2025-12-01': 'Ziua Națională a României',
+                '2025-12-25': 'Crăciunul - prima zi', '2025-12-26': 'Crăciunul - a doua zi',
+                '2026-01-01': 'Anul Nou', '2026-01-02': 'A doua zi după Anul Nou',
+                '2026-01-06': 'Boboteaza', '2026-01-07': 'Sfântul Ioan Botezătorul',
+                '2026-01-24': 'Ziua Unirii Principatelor Române',
+                '2026-04-10': 'Vinerea Mare', '2026-04-12': 'Paștele - prima zi', '2026-04-13': 'Paștele - a doua zi',
+                '2026-05-01': 'Ziua Muncii', '2026-06-01': 'Ziua Copilului',
+                '2026-05-31': 'Rusaliile - prima zi', '2026-06-01': 'Rusaliile - a doua zi',
+                '2026-08-15': 'Adormirea Maicii Domnului',
+                '2026-11-30': 'Sfântul Andrei', '2026-12-01': 'Ziua Națională a României',
+                '2026-12-25': 'Crăciunul - prima zi', '2026-12-26': 'Crăciunul - a doua zi',
+                '2027-01-01': 'Anul Nou', '2027-01-02': 'A doua zi după Anul Nou',
+                '2027-01-06': 'Boboteaza', '2027-01-07': 'Sfântul Ioan Botezătorul',
+                '2027-01-24': 'Ziua Unirii Principatelor Române',
+                '2027-04-30': 'Vinerea Mare', '2027-05-02': 'Paștele - prima zi', '2027-05-03': 'Paștele - a doua zi',
+                '2027-05-01': 'Ziua Muncii', '2027-06-01': 'Ziua Copilului',
+                '2027-06-20': 'Rusaliile - prima zi', '2027-06-21': 'Rusaliile - a doua zi',
+                '2027-08-15': 'Adormirea Maicii Domnului',
+                '2027-11-30': 'Sfântul Andrei', '2027-12-01': 'Ziua Națională a României',
+                '2027-12-25': 'Crăciunul - prima zi', '2027-12-26': 'Crăciunul - a doua zi',
+                '2028-01-01': 'Anul Nou', '2028-01-02': 'A doua zi după Anul Nou',
+                '2028-01-06': 'Boboteaza', '2028-01-07': 'Sfântul Ioan Botezătorul',
+                '2028-01-24': 'Ziua Unirii Principatelor Române',
+                '2028-04-14': 'Vinerea Mare', '2028-04-16': 'Paștele - prima zi', '2028-04-17': 'Paștele - a doua zi',
+                '2028-05-01': 'Ziua Muncii', '2028-06-01': 'Ziua Copilului',
+                '2028-06-04': 'Rusaliile - prima zi', '2028-06-05': 'Rusaliile - a doua zi',
+                '2028-08-15': 'Adormirea Maicii Domnului',
+                '2028-11-30': 'Sfântul Andrei', '2028-12-01': 'Ziua Națională a României',
+                '2028-12-25': 'Crăciunul - prima zi', '2028-12-26': 'Crăciunul - a doua zi'
+            };
+
+            function getLegalHoliday(dateKey) { return ROMANIAN_LEGAL_HOLIDAYS[dateKey] || ''; }
+
+            // =========================================================
+            // ÎNCĂRCARE DATE
+            // =========================================================
+            function loadEntries() {
+                var raw = safeGetItem(STORAGE_DATA_KEY);
+                if (!raw) return {};
+                try {
+                    var parsed = JSON.parse(raw);
+                    return (parsed && typeof parsed === 'object') ? parsed : {};
+                } catch (err) { return {}; }
+            }
+
+            var entriesByDate = loadEntries();
+
+            function getInitialPeriodIndex() {
+                var now = new Date();
+                for (var i = 0; i < CALENDAR_PERIODS.length; i++) {
+                    if (CALENDAR_PERIODS[i].year === now.getFullYear() && CALENDAR_PERIODS[i].month === now.getMonth()) {
+                        return i;
+                    }
+                }
+                for (var j = 0; j < CALENDAR_PERIODS.length; j++) {
+                    if (CALENDAR_PERIODS[j].year === 2026 && CALENDAR_PERIODS[j].month === 11) return j;
+                }
+                return 0;
+            }
+
+            var currentPeriodIndex = getInitialPeriodIndex();
+            var currentViewMode = 'grid';
+            var activeCategory = 'exam';
+            var selectedDateKey = null;
+            var editingEntryId = null;
+            var undoBuffer = null;
+
+            function saveEntries() {
+                safeSetItem(STORAGE_DATA_KEY, JSON.stringify(entriesByDate));
+            }
+
+            function escapeHTML(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+
+            function formatRON(amount) {
+                var num = Number(amount) || 0;
+                return num.toLocaleString('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' RON';
+            }
+
+            function compactRON(amount) {
+                var num = Number(amount) || 0;
+                if (num === 0) return '0';
+                if (num >= 1000) return (num / 1000).toFixed(num % 1000 === 0 ? 0 : 1).replace('.', ',') + 'k';
+                if (Number.isInteger(num)) return String(num);
+                return num.toFixed(1).replace('.', ',');
+            }
+
+            function formatDateKey(year, month, day) {
+                return year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+            }
+
+            // =========================================================
+            // TOAST CU ACȚIUNE
+            // =========================================================
+            function showToast(msg, actionLabel, actionFn) {
+                var toast = document.getElementById('toastBox');
+                if (!toast) return;
+                clearTimeout(showToast._timer);
+                toast.innerHTML = '';
+                var textSpan = document.createElement('span');
+                textSpan.textContent = msg;
+                toast.appendChild(textSpan);
+
+                if (actionLabel && actionFn) {
+                    var actionBtn = document.createElement('button');
+                    actionBtn.type = 'button';
+                    actionBtn.className = 'toast-action';
+                    actionBtn.textContent = actionLabel;
+                    actionBtn.addEventListener('click', function () {
+                        clearTimeout(showToast._timer);
+                        toast.classList.add('hidden');
+                        actionFn();
+                    });
+                    toast.appendChild(actionBtn);
+                }
+
+                toast.classList.remove('hidden');
+                var delay = actionLabel ? 5000 : 2600;
+                showToast._timer = setTimeout(function () {
+                    toast.classList.add('hidden');
+                    if (actionLabel) undoBuffer = null;
+                }, delay);
+            }
+
+            // =========================================================
+            // TEMĂ
+            // =========================================================
+            function applyTheme(theme) {
+                var isDark = (theme === 'dark');
+                document.documentElement.classList.toggle('dark', isDark);
+                var icon = document.getElementById('themeIcon');
+                var label = document.getElementById('themeLabel');
+                if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+                if (label) label.textContent = isDark ? 'Mod Day' : 'Mod Night';
+                safeSetItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
+            }
+
+            var savedTheme = safeGetItem(STORAGE_THEME_KEY);
+            applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+            document.getElementById('themeToggleBtn').addEventListener('click', function () {
+                var isDark = document.documentElement.classList.contains('dark');
+                applyTheme(isDark ? 'light' : 'dark');
+                showToast(isDark ? 'Mod Day activat' : 'Mod Night activat');
+            });
+
+            // =========================================================
+            // MINIMALIZARE: BILANȚ + BLOC ACȚIUNI
+            // =========================================================
+            function setClosingCollapsed(collapsed) {
+                var card = document.getElementById('closingCard');
+                var toggle = document.getElementById('closingToggleBtn');
+                var icon = document.getElementById('closingToggleIcon');
+                var label = document.getElementById('closingToggleLabel');
+                if (!card || !toggle) return;
+                card.classList.toggle('collapsed', !!collapsed);
+                toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                if (icon) icon.textContent = collapsed ? '▼' : '▲';
+                if (label) label.textContent = collapsed ? 'Extinde' : 'Minimalizează';
+                safeSetItem(STORAGE_CLOSING_COLLAPSED, collapsed ? '1' : '0');
+            }
+
+            function setHeaderActionsCollapsed(collapsed) {
+                var group = document.getElementById('headerActionsGroup');
+                var toggle = document.getElementById('headerActionsToggleBtn');
+                var icon = document.getElementById('headerActionsIcon');
+                if (!group || !toggle) return;
+                group.classList.toggle('collapsed', !!collapsed);
+                toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                if (icon) icon.textContent = collapsed ? '▸' : '▾';
+                safeSetItem(STORAGE_ACTIONS_COLLAPSED, collapsed ? '1' : '0');
+            }
+
+            document.getElementById('closingToggleBtn').addEventListener('click', function () {
+                var isCollapsed = document.getElementById('closingCard').classList.contains('collapsed');
+                setClosingCollapsed(!isCollapsed);
+                showToast(isCollapsed ? 'Bilanț extins' : 'Bilanț minimalizat');
+            });
+
+            document.getElementById('headerActionsToggleBtn').addEventListener('click', function () {
+                var isCollapsed = document.getElementById('headerActionsGroup').classList.contains('collapsed');
+                setHeaderActionsCollapsed(!isCollapsed);
+                showToast(isCollapsed ? 'Acțiuni afișate' : 'Acțiuni ascunse');
+            });
+
+            function setSummaryCollapsed(collapsed) {
+                var card = document.getElementById('summaryCard');
+                var toggle = document.getElementById('summaryToggleBtn');
+                var icon = document.getElementById('summaryToggleIcon');
+                var label = document.getElementById('summaryToggleLabel');
+                if (!card || !toggle) return;
+                card.classList.toggle('collapsed', !!collapsed);
+                toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                if (icon) icon.textContent = collapsed ? '▼' : '▲';
+                if (label) label.textContent = collapsed ? 'Extinde' : 'Minimalizează';
+                safeSetItem(STORAGE_SUMMARY_COLLAPSED, collapsed ? '1' : '0');
+            }
+
+            function setSummaryViewMode(mode) {
+                var grid = document.getElementById('summaryGrid');
+                var gBtn = document.getElementById('summaryGridBtn');
+                var lBtn = document.getElementById('summaryListBtn');
+                if (!grid || !gBtn || !lBtn) return;
+                var isList = (mode === 'list');
+                grid.classList.toggle('list-mode', isList);
+                gBtn.classList.toggle('active', !isList);
+                lBtn.classList.toggle('active', isList);
+                safeSetItem(STORAGE_SUMMARY_VIEW, isList ? 'list' : 'grid');
+            }
+
+            document.getElementById('summaryToggleBtn').addEventListener('click', function () {
+                var isCollapsed = document.getElementById('summaryCard').classList.contains('collapsed');
+                setSummaryCollapsed(!isCollapsed);
+                showToast(isCollapsed ? 'Rezumat extins' : 'Rezumat minimalizat');
+            });
+
+            document.getElementById('summaryGridBtn').addEventListener('click', function () {
+                setSummaryViewMode('grid');
+            });
+
+            document.getElementById('summaryListBtn').addEventListener('click', function () {
+                setSummaryViewMode('list');
+            });
+
+            setClosingCollapsed(safeGetItem(STORAGE_CLOSING_COLLAPSED) === '1');
+            setHeaderActionsCollapsed(safeGetItem(STORAGE_ACTIONS_COLLAPSED) === '1');
+            setSummaryCollapsed(safeGetItem(STORAGE_SUMMARY_COLLAPSED) === '1');
+            setSummaryViewMode(safeGetItem(STORAGE_SUMMARY_VIEW) === 'list' ? 'list' : 'grid');
+
+            // =========================================================
+            // SELECTOR LUNI
+            // =========================================================
+            var monthSelect = document.getElementById('monthSelect');
+            for (var p = 0; p < CALENDAR_PERIODS.length; p++) {
+                var pr = CALENDAR_PERIODS[p];
+                var opt = document.createElement('option');
+                opt.value = String(p);
+                opt.textContent = MONTHS_RO[pr.month] + ' ' + pr.year;
+                monthSelect.appendChild(opt);
+            }
+
+            function setPeriodIndex(idx) {
+                if (idx < 0) idx = 0;
+                if (idx >= CALENDAR_PERIODS.length) idx = CALENDAR_PERIODS.length - 1;
+                currentPeriodIndex = idx;
+                monthSelect.value = String(idx);
+                renderAll();
+            }
+
+            monthSelect.addEventListener('change', function () { setPeriodIndex(Number(monthSelect.value)); });
+
+            document.getElementById('prevMonthBtn').addEventListener('click', function () {
+                if (currentPeriodIndex > 0) setPeriodIndex(currentPeriodIndex - 1);
+                else showToast('Ești la prima lună disponibilă');
+            });
+
+            document.getElementById('nextMonthBtn').addEventListener('click', function () {
+                if (currentPeriodIndex < CALENDAR_PERIODS.length - 1) setPeriodIndex(currentPeriodIndex + 1);
+                else showToast('Ești la ultima lună disponibilă');
+            });
+
+            document.getElementById('todayBtn').addEventListener('click', function () {
+                var now = new Date();
+                for (var i = 0; i < CALENDAR_PERIODS.length; i++) {
+                    if (CALENDAR_PERIODS[i].year === now.getFullYear() && CALENDAR_PERIODS[i].month === now.getMonth()) {
+                        setPeriodIndex(i);
+                        showToast('Poziționat pe luna curentă');
+                        return;
+                    }
+                }
+                setPeriodIndex(getInitialPeriodIndex());
+                showToast('Data curentă e în afara intervalului — afișez luna cea mai apropiată');
+            });
+
+            // =========================================================
+            // COMUTATOR GRILĂ / LISTĂ
+            // =========================================================
+            function setViewMode(mode) {
+                currentViewMode = mode;
+                var gridSec = document.getElementById('calendarGridSection');
+                var listSec = document.getElementById('dayListSection');
+                var gridBtn = document.getElementById('gridViewBtn');
+                var listBtn = document.getElementById('listViewBtn');
+                if (mode === 'list') {
+                    gridSec.classList.add('hidden');
+                    listSec.classList.remove('hidden');
+                    listBtn.classList.add('active');
+                    gridBtn.classList.remove('active');
+                } else {
+                    listSec.classList.add('hidden');
+                    gridSec.classList.remove('hidden');
+                    gridBtn.classList.add('active');
+                    listBtn.classList.remove('active');
+                }
+            }
+
+            document.getElementById('gridViewBtn').addEventListener('click', function () { setViewMode('grid'); });
+            document.getElementById('listViewBtn').addEventListener('click', function () { setViewMode('list'); });
+
+            // =========================================================
+            // BILANȚ LUNAR
+            // =========================================================
+            function computeMonthStats(year, month) {
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+                var stats = { daysInMonth: daysInMonth, examsCount: 0, examsEntries: 0,
+                    sessionsCount: 0, sessionsEntries: 0, sessionsCCount: 0, sessionsCEntries: 0,
+                    remindersCount: 0, remindersItp: 0, remindersIns: 0 };
+
+                for (var d = 1; d <= daysInMonth; d++) {
+                    var key = formatDateKey(year, month, d);
+                    var list = entriesByDate[key] || [];
+                    for (var i = 0; i < list.length; i++) {
+                        var item = list[i];
+                        if (item.category === 'exam') {
+                            stats.examsCount += (Number(item.count) || 1);
+                            stats.examsEntries++;
+                        } else if (item.category === 'session') {
+                            stats.sessionsCount += (Number(item.count) || 1);
+                            stats.sessionsEntries++;
+                        } else if (item.category === 'sessionc') {
+                            stats.sessionsCCount += (Number(item.count) || 1);
+                            stats.sessionsCEntries++;
+                        } else if (item.category === 'reminder') {
+                            stats.remindersCount++;
+                            if (item.reminderType === 'Asigurare') stats.remindersIns++;
+                            else stats.remindersItp++;
+                        }
+                    }
+                }
+                return stats;
+            }
+
+            var KNOWN_CATEGORIES = { exam: 1, session: 1, sessionc: 1, reminder: 1 };
+
+            function getVisibleEntries(dateKey) {
+                return (entriesByDate[dateKey] || []).filter(function (e) {
+                    return e && KNOWN_CATEGORIES[e.category];
+                });
+            }
+
+            function reminderLabel(item) {
+                return 'Expirare ' + (item.reminderType === 'Asigurare' ? 'Asigurare' : 'ITP');
+            }
+
+            // =========================================================
+            // =========================================================
+            // HELPER: construiește textul pentru pill/listă ținând cont
+            // că title/notes pot fi goale (opționale)
+            // =========================================================
+            function buildSessionText(prefix, item) {
+                var text = prefix + ' (' + (Number(item.count) || 1) + ')';
+                if (item.title) text += ': ' + escapeHTML(item.title);
+                else if (item.notes) text += ': ' + escapeHTML(item.notes);
+                return text;
+            }
+
+            function buildExamText(prefix, item) {
+                var text = prefix + ' (' + (Number(item.count) || 1) + ')';
+                if (item.title) text += ': ' + escapeHTML(item.title);
+                else if (item.notes) text += ': ' + escapeHTML(item.notes);
+                return text;
+            }
+
+            // =========================================================
+            // RANDARE
+            // =========================================================
+            function renderAll() {
+                var period = CALENDAR_PERIODS[currentPeriodIndex];
+                var year = period.year, month = period.month;
+                var monthLabel = MONTHS_RO[month] + ' ' + year;
+                var stats = computeMonthStats(year, month);
+
+                function setText(id, value) {
+                    var el = document.getElementById(id);
+                    if (el) el.textContent = value;
+                }
+                var remSub = 'ITP: ' + stats.remindersItp + ' • Asigurare: ' + stats.remindersIns;
+
+                setText('summaryExamsCount', String(stats.examsCount));
+                setText('summaryExamsEntries', stats.examsEntries + ' înregistrări');
+                setText('summarySessionsCount', String(stats.sessionsCount));
+                setText('summarySessionsEntries', stats.sessionsEntries + ' înregistrări');
+                setText('summarySessionsCCount', String(stats.sessionsCCount));
+                setText('summarySessionsCEntries', stats.sessionsCEntries + ' înregistrări');
+                setText('summaryRemindersCount', String(stats.remindersCount));
+                setText('summaryRemindersSub', remSub);
+                setText('summaryActiveMonth', monthLabel);
+                setText('summaryActiveDays', stats.daysInMonth + ' zile calendaristice');
+
+                setText('closingTitle', 'Bilanț Sfârșit de Lună — ' + monthLabel);
+                setText('closingExamsTotal', String(stats.examsCount));
+                setText('closingExamsEntries', String(stats.examsEntries));
+                setText('closingSessionsTotal', String(stats.sessionsCount));
+                setText('closingSessionsEntries', String(stats.sessionsEntries));
+                setText('closingSessionsCTotal', String(stats.sessionsCCount));
+                setText('closingSessionsCEntries', String(stats.sessionsCEntries));
+                setText('closingRemindersTotal', String(stats.remindersCount));
+                setText('closingRemindersSub', remSub);
+
+                var now = new Date();
+                var todayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+                var firstDayJS = new Date(year, month, 1).getDay();
+                var startOffset = (firstDayJS === 0) ? 6 : firstDayJS - 1;
+
+                var daysGrid = document.getElementById('daysGrid');
+                var dayListSection = document.getElementById('dayListSection');
+                daysGrid.innerHTML = '';
+                dayListSection.innerHTML = '';
+
+                for (var empty = 0; empty < startOffset; empty++) {
+                    var emptyEl = document.createElement('div');
+                    emptyEl.className = 'empty-cell';
+                    daysGrid.appendChild(emptyEl);
+                }
+
+                for (var day = 1; day <= stats.daysInMonth; day++) {
+                    var dateKey = formatDateKey(year, month, day);
+                    var dateObj = new Date(year, month, day);
+                    var dow = dateObj.getDay();
+                    var holidayName = getLegalHoliday(dateKey);
+                    var isHoliday = Boolean(holidayName);
+                    var isWeekend = (dow === 0 || dow === 6);
+                    var isToday = (dateKey === todayKey);
+                    var dayEntries = getVisibleEntries(dateKey);
+
+                    var dayExamSum = 0, daySessionSum = 0, daySessionCSum = 0, dayReminderCount = 0;
+                    for (var k = 0; k < dayEntries.length; k++) {
+                        var en = dayEntries[k];
+                        if (en.category === 'exam') dayExamSum += (Number(en.count) || 1);
+                        else if (en.category === 'session') daySessionSum += (Number(en.count) || 1);
+                        else if (en.category === 'sessionc') daySessionCSum += (Number(en.count) || 1);
+                        else if (en.category === 'reminder') dayReminderCount++;
+                    }
+
+                    // --- Celulă grilă ---
+                    var cell = document.createElement('div');
+                    cell.className = 'cal-cell' + (isWeekend ? ' weekend' : '') + (isHoliday ? ' legal-holiday' : '');
+                    cell.setAttribute('role', 'button');
+                    cell.setAttribute('tabindex', '0');
+                    cell.setAttribute('data-date', dateKey);
+                    cell.setAttribute('aria-label', day + ' ' + monthLabel + (isHoliday ? ', ' + holidayName : ''));
+
+                    var numCls = 'day-num';
+                    if (isHoliday) numCls += ' legal-day-num';
+                    else if (dow === 0) numCls += ' sun';
+                    else if (dow === 6) numCls += ' sat';
+                    if (isToday) numCls += ' today-ring';
+
+                    var topHTML = '<div class="cell-top">' +
+                        '<span class="' + numCls + '">' + day + '</span>' +
+                        '<span class="add-plus-btn" aria-hidden="true">+</span>' +
+                        '</div>';
+
+                    var mobileHTML = '<div class="mobile-badges">';
+                    if (isHoliday) mobileHTML += '<span class="holiday-tag-mobile" title="' + escapeHTML(holidayName) + '">🇷🇴 ' + escapeHTML(holidayName) + '</span>';
+                    if (dayExamSum > 0) mobileHTML += '<span class="m-pill m-pill-exam">' + dayExamSum + ' ex.</span>';
+                    if (daySessionSum > 0) mobileHTML += '<span class="m-pill m-pill-session">' + daySessionSum + ' șed. B</span>';
+                    if (daySessionCSum > 0) mobileHTML += '<span class="m-pill m-pill-sessionc">' + daySessionCSum + ' șed. C</span>';
+                    if (dayReminderCount > 0) mobileHTML += '<span class="m-pill m-pill-reminder">⏰ ' + dayReminderCount + '</span>';
+                    mobileHTML += '</div>';
+
+                    var desktopHTML = '<div class="desktop-events">';
+                    if (isHoliday) desktopHTML += '<div class="holiday-tag-desktop">🇷🇴 ' + escapeHTML(holidayName) + '</div>';
+                    for (var j = 0; j < dayEntries.length; j++) {
+                        var item = dayEntries[j];
+                        if (item.category === 'exam') {
+                            desktopHTML += '<div class="d-pill d-pill-exam">' + buildExamText('Ex', item) + '</div>';
+                        } else if (item.category === 'session') {
+                            desktopHTML += '<div class="d-pill d-pill-session">' + buildSessionText('Șed. B', item) + '</div>';
+                        } else if (item.category === 'sessionc') {
+                            desktopHTML += '<div class="d-pill d-pill-sessionc">' + buildSessionText('Șed. C', item) + '</div>';
+                        } else if (item.category === 'reminder') {
+                            desktopHTML += '<div class="d-pill d-pill-reminder">⏰ ' + reminderLabel(item) + (item.plate ? ' • ' + escapeHTML(item.plate) : '') + '</div>';
+                        }
+                    }
+                    desktopHTML += '</div>';
+
+                    cell.innerHTML = topHTML + '<div>' + mobileHTML + desktopHTML + '</div>';
+                    (function (dk) {
+                        cell.addEventListener('click', function () { openDayModal(dk); });
+                        cell.addEventListener('keydown', function (ev) {
+                            if (ev.key === 'Enter' || ev.key === ' ') {
+                                ev.preventDefault();
+                                openDayModal(dk);
+                            }
+                        });
+                    })(dateKey);
+                    daysGrid.appendChild(cell);
+
+                    // --- Card listă ---
+                    var listCard = document.createElement('div');
+                    listCard.className = 'list-day-card' + (isHoliday ? ' legal-holiday' : '');
+                    var listRowsHTML = '';
+                    for (var r = 0; r < dayEntries.length; r++) {
+                        var it = dayEntries[r];
+                        var rowText = '';
+                        if (it.category === 'exam') {
+                            rowText = '🔴 Examen (' + (Number(it.count) || 1) + ')';
+                            if (it.title) rowText += ': ' + escapeHTML(it.title);
+                            if (it.notes) rowText += ' — ' + escapeHTML(it.notes);
+                        } else if (it.category === 'session') {
+                            rowText = '🔵 Ședință auto cat. B (' + (Number(it.count) || 1) + ')';
+                            if (it.title) rowText += ': ' + escapeHTML(it.title);
+                            if (it.notes) rowText += ' — ' + escapeHTML(it.notes);
+                        } else if (it.category === 'sessionc') {
+                            rowText = '🟢 Ședință auto cat. C (' + (Number(it.count) || 1) + ')';
+                            if (it.title) rowText += ': ' + escapeHTML(it.title);
+                            if (it.notes) rowText += ' — ' + escapeHTML(it.notes);
+                        } else if (it.category === 'reminder') {
+                            rowText = '🟠 ' + reminderLabel(it);
+                            if (it.plate) rowText += ': ' + escapeHTML(it.plate);
+                            if (it.notes) rowText += ' — ' + escapeHTML(it.notes);
+                        }
+                        listRowsHTML += '<div class="list-item-row">' + rowText + '</div>';
+                    }
+
+                    listCard.innerHTML =
+                        '<div class="list-day-header">' +
+                            '<div class="list-day-left">' +
+                                '<span class="' + numCls + '">' + day + '</span>' +
+                                '<div>' +
+                                    '<div style="font-size:14px;font-weight:800;">' + DAYS_RO[dow] + '</div>' +
+                                    '<div style="font-size:11px;color:var(--text-muted);">' + String(day).padStart(2, '0') + ' ' + monthLabel + '</div>' +
+                                    (isHoliday ? '<span class="holiday-list-pill">🇷🇴 ' + escapeHTML(holidayName) + '</span>' : '') +
+                                '</div>' +
+                            '</div>' +
+                            '<span class="add-plus-btn" aria-hidden="true">+</span>' +
+                        '</div>' +
+                        (listRowsHTML ? '<div class="list-items">' + listRowsHTML + '</div>' : '');
+
+                    (function (dk) {
+                        listCard.addEventListener('click', function () { openDayModal(dk); });
+                    })(dateKey);
+                    dayListSection.appendChild(listCard);
+                }
+            }
+
+            // =========================================================
+            // =========================================================
+            // MODAL + FOCUS TRAP + ESCAPE
+            // =========================================================
+            var dayModal = document.getElementById('dayModal');
+
+            function getFocusable(container) {
+                return Array.prototype.slice.call(
+                    container.querySelectorAll('button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+                );
+            }
+
+            function openDayModal(dateKey) {
+                selectedDateKey = dateKey;
+                var parts = dateKey.split('-').map(Number);
+                var dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+                document.getElementById('modalDateTitle').textContent =
+                    DAYS_RO[dObj.getDay()] + ', ' + String(parts[2]).padStart(2, '0') + ' ' + MONTHS_RO[parts[1] - 1] + ' ' + parts[0];
+
+                var holidayName = getLegalHoliday(dateKey);
+                var banner = document.getElementById('modalHolidayBanner');
+                var hNameSpan = document.getElementById('modalHolidayName');
+                if (holidayName) {
+                    hNameSpan.textContent = holidayName;
+                    banner.classList.remove('hidden');
+                } else {
+                    hNameSpan.textContent = '';
+                    banner.classList.add('hidden');
+                }
+
+                resetForm();
+                renderModalEntries();
+                dayModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                dayModal._previouslyFocused = document.activeElement;
+
+                setTimeout(function () {
+                    var focusables = getFocusable(dayModal);
+                    if (focusables.length) focusables[0].focus();
+                }, 40);
+            }
+
+            function closeDayModal() {
+                dayModal.classList.add('hidden');
+                document.body.style.overflow = '';
+                selectedDateKey = null;
+                if (editingEntryId) { editingEntryId = null; updateSubmitButtonLabel(); setTabsDisabled(false); }
+                if (dayModal._previouslyFocused && typeof dayModal._previouslyFocused.focus === 'function') {
+                    dayModal._previouslyFocused.focus();
+                }
+                dayModal._previouslyFocused = null;
+            }
+
+            document.getElementById('closeModalBtn').addEventListener('click', closeDayModal);
+            document.getElementById('cancelModalBtn').addEventListener('click', closeDayModal);
+            dayModal.addEventListener('click', function (ev) { if (ev.target === dayModal) closeDayModal(); });
+
+            document.addEventListener('keydown', function (e) {
+                if (dayModal.classList.contains('hidden')) return;
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeDayModal();
+                    return;
+                }
+                if (e.key === 'Tab') {
+                    var focusables = getFocusable(dayModal);
+                    if (focusables.length === 0) return;
+                    var first = focusables[0];
+                    var last = focusables[focusables.length - 1];
+                    if (e.shiftKey && document.activeElement === first) {
+                        e.preventDefault(); last.focus();
+                    } else if (!e.shiftKey && document.activeElement === last) {
+                        e.preventDefault(); first.focus();
+                    }
+                }
+            });
+
+            // =========================================================
+            // CATEGORII ȘI FORMULAR
+            // =========================================================
+            var TAB_IDS = { exam: 'tabExam', session: 'tabSession', sessionc: 'tabSessionC', reminder: 'tabReminder' };
+            var FIELD_IDS = { exam: 'fieldsExam', session: 'fieldsSession', sessionc: 'fieldsSessionC', reminder: 'fieldsReminder' };
+
+            function selectCategory(cat) {
+                activeCategory = cat;
+                for (var key in TAB_IDS) {
+                    if (!Object.prototype.hasOwnProperty.call(TAB_IDS, key)) continue;
+                    document.getElementById(TAB_IDS[key]).className = 'cat-tab' + (cat === key ? ' active-' + key : '');
+                    document.getElementById(FIELD_IDS[key]).classList.toggle('hidden', cat !== key);
+                }
+            }
+
+            function setTabsDisabled(disabled) {
+                for (var key in TAB_IDS) {
+                    if (!Object.prototype.hasOwnProperty.call(TAB_IDS, key)) continue;
+                    var el = document.getElementById(TAB_IDS[key]);
+                    el.disabled = disabled;
+                    el.style.opacity = disabled ? '0.5' : '1';
+                }
+            }
+
+            Object.keys(TAB_IDS).forEach(function (key) {
+                document.getElementById(TAB_IDS[key]).addEventListener('click', function () { selectCategory(key); });
+            });
+
+            function updateSubmitButtonLabel() {
+                var btn = document.getElementById('submitEntryBtn');
+                var cancelEdit = document.getElementById('cancelEditBtn');
+                if (editingEntryId) {
+                    btn.textContent = '💾 Actualizează';
+                    btn.classList.add('btn-edit-mode');
+                    cancelEdit.classList.remove('hidden');
+                } else {
+                    btn.textContent = '+ Salvează în zi';
+                    btn.classList.remove('btn-edit-mode');
+                    cancelEdit.classList.add('hidden');
+                }
+            }
+
+            function resetForm() {
+                editingEntryId = null;
+                setTabsDisabled(false);
+                document.getElementById('examCountInput').value = '1';
+                document.getElementById('examStudentInput').value = '';
+                document.getElementById('examNotesInput').value = '';
+                document.getElementById('sessionCountInput').value = '1';
+                document.getElementById('sessionStudentInput').value = '';
+                document.getElementById('sessionNotesInput').value = '';
+                document.getElementById('sessionCCountInput').value = '1';
+                document.getElementById('sessionCStudentInput').value = '';
+                document.getElementById('sessionCNotesInput').value = '';
+                document.getElementById('reminderTypeInput').value = 'ITP';
+                document.getElementById('reminderPlateInput').value = '';
+                document.getElementById('reminderNotesInput').value = '';
+                selectCategory('exam');
+                updateSubmitButtonLabel();
+            }
+
+            document.getElementById('cancelEditBtn').addEventListener('click', function () {
+                resetForm();
+                showToast('Editare anulată');
+            });
+
+            // =========================================================
+            // RANDARE ÎNREGISTRĂRI MODAL
+            // =========================================================
+            function renderModalEntries() {
+                var list = getVisibleEntries(selectedDateKey);
+                var container = document.getElementById('modalEntriesList');
+                document.getElementById('modalEntriesCount').textContent = String(list.length);
+
+                if (list.length === 0) {
+                    container.innerHTML = '<div style="font-size:12px;color:var(--text-soft);">Nu există înregistrări în această zi.</div>';
+                    return;
+                }
+
+                container.innerHTML = '';
+                for (var i = 0; i < list.length; i++) {
+                    var item = list[i];
+                    var row = document.createElement('div');
+                    row.className = 'entry-card';
+
+                    var detail = '';
+                    if (item.category === 'reminder') {
+                        detail = (item.plate ? '<div style="font-size:13px;font-weight:700;">Nr. înmatriculare: ' + escapeHTML(item.plate) + '</div>' : '') +
+                            (item.notes ? '<div style="font-size:12px;color:var(--text-muted);">' + escapeHTML(item.notes) + '</div>' : '');
+                    } else {
+                        detail = (item.title ? '<div style="font-size:13px;font-weight:700;">' + escapeHTML(item.title) + '</div>' : '') +
+                            (item.notes ? '<div style="font-size:12px;color:var(--text-muted);">' + escapeHTML(item.notes) + '</div>' : '');
+                    }
+
+                    var head = '';
+                    if (item.category === 'exam') {
+                        head = '<div style="font-size:13px;font-weight:800;color:#e11d48;">Planificare examen (' + (Number(item.count) || 1) + ')</div>';
+                    } else if (item.category === 'session') {
+                        head = '<div style="font-size:13px;font-weight:800;color:#2563eb;">Planificare ședință auto cat. B (' + (Number(item.count) || 1) + ')</div>';
+                    } else if (item.category === 'sessionc') {
+                        head = '<div style="font-size:13px;font-weight:800;color:#059669;">Planificare ședință auto cat. C (' + (Number(item.count) || 1) + ')</div>';
+                    } else if (item.category === 'reminder') {
+                        head = '<div style="font-size:13px;font-weight:800;color:#d97706;">⏰ ' + reminderLabel(item) + '</div>';
+                    }
+
+                    var actions = document.createElement('div');
+                    actions.className = 'entry-actions';
+
+                    var editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.className = 'edit-btn';
+                    editBtn.textContent = '✏️ Editează';
+                    (function (entryId) {
+                        editBtn.addEventListener('click', function () { startEditEntry(entryId); });
+                    })(item.id);
+
+                    var delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'delete-btn';
+                    delBtn.textContent = '🗑 Șterge';
+                    (function (entryId) {
+                        delBtn.addEventListener('click', function () { deleteEntry(entryId); });
+                    })(item.id);
+
+                    actions.appendChild(editBtn);
+                    actions.appendChild(delBtn);
+
+                    row.innerHTML = '<div style="flex:1 1 200px;">' + head + detail + '</div>';
+                    row.appendChild(actions);
+                    container.appendChild(row);
+                }
+            }
+
+            function startEditEntry(entryId) {
+                var list = entriesByDate[selectedDateKey] || [];
+                var entry = null;
+                for (var i = 0; i < list.length; i++) { if (list[i].id === entryId) { entry = list[i]; break; } }
+                if (!entry) return;
+
+                editingEntryId = entryId;
+                setTabsDisabled(true);
+                selectCategory(entry.category);
+
+                if (entry.category === 'exam') {
+                    document.getElementById('examCountInput').value = entry.count || 1;
+                    document.getElementById('examStudentInput').value = entry.title || '';
+                    document.getElementById('examNotesInput').value = entry.notes || '';
+                } else if (entry.category === 'session') {
+                    document.getElementById('sessionCountInput').value = entry.count || 1;
+                    document.getElementById('sessionStudentInput').value = entry.title || '';
+                    document.getElementById('sessionNotesInput').value = entry.notes || '';
+                } else if (entry.category === 'sessionc') {
+                    document.getElementById('sessionCCountInput').value = entry.count || 1;
+                    document.getElementById('sessionCStudentInput').value = entry.title || '';
+                    document.getElementById('sessionCNotesInput').value = entry.notes || '';
+                } else if (entry.category === 'reminder') {
+                    document.getElementById('reminderTypeInput').value = entry.reminderType === 'Asigurare' ? 'Asigurare' : 'ITP';
+                    document.getElementById('reminderPlateInput').value = entry.plate || '';
+                    document.getElementById('reminderNotesInput').value = entry.notes || '';
+                }
+
+                updateSubmitButtonLabel();
+                var form = document.getElementById('entryForm');
+                if (form && form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                showToast('Mod editare — modifică și apasă Actualizează');
+            }
+
+            // =========================================================
+            // ȘTERGERE CU UNDO
+            // =========================================================
+            function deleteEntry(entryId) {
+                var list = entriesByDate[selectedDateKey] || [];
+                var idx = -1;
+                for (var i = 0; i < list.length; i++) { if (list[i].id === entryId) { idx = i; break; } }
+                if (idx === -1) return;
+
+                var removed = list.splice(idx, 1)[0];
+                if (list.length === 0) delete entriesByDate[selectedDateKey];
+                saveEntries();
+                renderModalEntries();
+                renderAll();
+
+                if (editingEntryId === entryId) {
+                    editingEntryId = null;
+                    setTabsDisabled(false);
+                    updateSubmitButtonLabel();
+                    resetForm();
+                }
+
+                if (undoBuffer && undoBuffer.timer) clearTimeout(undoBuffer.timer);
+                var dateKeySnapshot = selectedDateKey;
+                undoBuffer = {
+                    entry: removed,
+                    dateKey: dateKeySnapshot,
+                    timer: setTimeout(function () { undoBuffer = null; }, 5000)
+                };
+
+                showToast('Înregistrare ștearsă', 'Anulează', function () {
+                    if (!undoBuffer) return;
+                    var toRestore = undoBuffer.entry;
+                    var dk = undoBuffer.dateKey;
+                    clearTimeout(undoBuffer.timer);
+                    undoBuffer = null;
+                    if (!entriesByDate[dk]) entriesByDate[dk] = [];
+                    entriesByDate[dk].push(toRestore);
+                    saveEntries();
+                    if (selectedDateKey === dk) renderModalEntries();
+                    renderAll();
+                    showToast('Înregistrare restaurată');
+                });
+            }
+
+            // =========================================================
+            // SUBMIT FORMULAR
+            // =========================================================
+            document.getElementById('entryForm').addEventListener('submit', function (ev) {
+                ev.preventDefault();
+                if (!selectedDateKey) return;
+
+                var newEntry = {
+                    id: editingEntryId || (String(Date.now()) + '_' + Math.random().toString(36).slice(2, 7)),
+                    category: activeCategory
+                };
+
+                if (activeCategory === 'exam') {
+                    var exCount = parseInt(document.getElementById('examCountInput').value, 10);
+                    if (isNaN(exCount) || exCount < 1) { showToast('Numărul de examene trebuie să fie ≥ 1'); return; }
+                    newEntry.count = exCount;
+                    newEntry.title = document.getElementById('examStudentInput').value.trim();
+                    newEntry.notes = document.getElementById('examNotesInput').value.trim();
+                } else if (activeCategory === 'session') {
+                    var seCount = parseInt(document.getElementById('sessionCountInput').value, 10);
+                    if (isNaN(seCount) || seCount < 1) { showToast('Numărul de ședințe trebuie să fie ≥ 1'); return; }
+                    newEntry.count = seCount;
+                    newEntry.title = document.getElementById('sessionStudentInput').value.trim();
+                    newEntry.notes = document.getElementById('sessionNotesInput').value.trim();
+                } else if (activeCategory === 'sessionc') {
+                    var scCount = parseInt(document.getElementById('sessionCCountInput').value, 10);
+                    if (isNaN(scCount) || scCount < 1) { showToast('Numărul de ședințe trebuie să fie ≥ 1'); return; }
+                    newEntry.count = scCount;
+                    newEntry.title = document.getElementById('sessionCStudentInput').value.trim();
+                    newEntry.notes = document.getElementById('sessionCNotesInput').value.trim();
+                } else if (activeCategory === 'reminder') {
+                    newEntry.reminderType = document.getElementById('reminderTypeInput').value === 'Asigurare' ? 'Asigurare' : 'ITP';
+                    newEntry.plate = document.getElementById('reminderPlateInput').value.trim().toUpperCase();
+                    newEntry.notes = document.getElementById('reminderNotesInput').value.trim();
+                }
+
+                if (!entriesByDate[selectedDateKey]) entriesByDate[selectedDateKey] = [];
+
+                if (editingEntryId) {
+                    var list = entriesByDate[selectedDateKey];
+                    for (var i = 0; i < list.length; i++) {
+                        if (list[i].id === editingEntryId) { list[i] = newEntry; break; }
+                    }
+                    editingEntryId = null;
+                    showToast('Înregistrare actualizată');
+                } else {
+                    entriesByDate[selectedDateKey].push(newEntry);
+                    showToast('Salvat în agendă');
+                }
+
+                saveEntries();
+                renderModalEntries();
+                renderAll();
+                resetForm();
+            });
+
+            // =========================================================
+            // =========================================================
+            // EXPORT TXT
+            // =========================================================
+            function exportCurrentMonthTxt() {
+                var period = CALENDAR_PERIODS[currentPeriodIndex];
+                var year = period.year, month = period.month;
+                var monthName = MONTHS_RO[month];
+                var stats = computeMonthStats(year, month);
+
+                var lines = [];
+                lines.push('====================================================================');
+                lines.push('AGENDĂ — RAPORT LUNAR');
+                lines.push('Steering Experience Auto SRL');
+                lines.push('Program realizat de Țîcșa Cristian Costel');
+                lines.push('LUNA: ' + monthName.toUpperCase() + ' ' + year);
+                lines.push('====================================================================');
+                lines.push('');
+
+                for (var d = 1; d <= stats.daysInMonth; d++) {
+                    var dk = formatDateKey(year, month, d);
+                    var hName = getLegalHoliday(dk);
+                    var list = getVisibleEntries(dk);
+                    if (list.length > 0 || hName) {
+                        var dObj = new Date(year, month, d);
+                        lines.push('--------------------------------------------------------------------');
+                        lines.push('DATA: ' + String(d).padStart(2, '0') + ' ' + monthName + ' ' + year + ' (' + DAYS_RO[dObj.getDay()] + ')' + (hName ? ' [ZI LIBERĂ LEGALĂ: ' + hName + ']' : ''));
+                        lines.push('--------------------------------------------------------------------');
+                        for (var i = 0; i < list.length; i++) {
+                            var it = list[i];
+                            var line = '';
+                            if (it.category === 'exam') {
+                                line = '  [PLANIFICARE EXAMEN] Nr: ' + (Number(it.count) || 1);
+                            } else if (it.category === 'session') {
+                                line = '  [PLANIFICARE ȘEDINȚĂ AUTO CAT. B] Nr: ' + (Number(it.count) || 1);
+                            } else if (it.category === 'sessionc') {
+                                line = '  [PLANIFICARE ȘEDINȚĂ AUTO CAT. C] Nr: ' + (Number(it.count) || 1);
+                            } else if (it.category === 'reminder') {
+                                line = '  [REMINDER] ' + reminderLabel(it);
+                                if (it.plate) line += ' | Nr. înmatriculare: ' + it.plate;
+                            }
+                            if (it.category !== 'reminder' && it.title) line += ' | ' + it.title;
+                            if (it.notes) line += ' | ' + it.notes;
+                            lines.push(line);
+                        }
+                        lines.push('');
+                    }
+                }
+
+                lines.push('====================================================================');
+                lines.push('BILANȚ SFÂRȘIT DE LUNĂ — ' + monthName.toUpperCase() + ' ' + year);
+                lines.push('====================================================================');
+                lines.push('Total examene auto:        ' + stats.examsCount + ' (' + stats.examsEntries + ' înregistrări)');
+                lines.push('Total ședințe auto cat. B: ' + stats.sessionsCount + ' (' + stats.sessionsEntries + ' înregistrări)');
+                lines.push('Total ședințe auto cat. C: ' + stats.sessionsCCount + ' (' + stats.sessionsCEntries + ' înregistrări)');
+                lines.push('Remindere ITP / Asigurare: ' + stats.remindersCount + ' (ITP: ' + stats.remindersItp + ', Asigurare: ' + stats.remindersIns + ')');
+                lines.push('Steering Experience Auto SRL');
+                lines.push('Program realizat de Țîcșa Cristian Costel');
+                lines.push('====================================================================');
+
+                downloadBlob(lines.join('\r\n'), 'text/plain;charset=utf-8', 'Agenda_' + monthName + '_' + year + '.txt');
+                showToast('Fișierul TXT pentru ' + monthName + ' ' + year + ' a fost exportat');
+            }
+
+            document.getElementById('exportTxtBtn').addEventListener('click', exportCurrentMonthTxt);
+            document.getElementById('closingExportBtn').addEventListener('click', exportCurrentMonthTxt);
+
+            // =========================================================
+            // BACKUP / IMPORT JSON
+            // =========================================================
+            function downloadBlob(content, mimeType, filename) {
+                var blob = new Blob([content], { type: mimeType });
+                var url = URL.createObjectURL(blob);
+                var link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            }
+
+            function exportBackupJSON() {
+                var backup = {
+                    app: 'Agendă',
+                    version: 3,
+                    exportedAt: new Date().toISOString(),
+                    entriesByDate: entriesByDate
+                };
+                var filename = 'Agenda_Backup_' + new Date().toISOString().slice(0, 10) + '.json';
+                downloadBlob(JSON.stringify(backup, null, 2), 'application/json;charset=utf-8', filename);
+                showToast('Backup JSON exportat');
+            }
+
+            document.getElementById('backupJsonBtn').addEventListener('click', exportBackupJSON);
+
+            document.getElementById('importJsonBtn').addEventListener('click', function () {
+                document.getElementById('importFileInput').click();
+            });
+
+            document.getElementById('importFileInput').addEventListener('change', function (ev) {
+                var file = ev.target.files && ev.target.files[0];
+                if (!file) return;
+
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        var parsed = JSON.parse(e.target.result);
+                        if (!parsed || typeof parsed !== 'object' || !parsed.entriesByDate) {
+                            showToast('Fișier invalid — lipsește entriesByDate');
+                            return;
+                        }
+                        var imported = parsed.entriesByDate;
+                        if (typeof imported !== 'object' || Array.isArray(imported)) {
+                            showToast('Structură entriesByDate invalidă');
+                            return;
+                        }
+                        var total = 0, valid = true;
+                        for (var k in imported) {
+                            if (!Object.prototype.hasOwnProperty.call(imported, k)) continue;
+                            if (!Array.isArray(imported[k])) { valid = false; break; }
+                            total += imported[k].length;
+                        }
+                        if (!valid) { showToast('Conținut invalid — unele zile nu sunt liste'); return; }
+                        if (!window.confirm('Importă ' + total + ' înregistrări?\n\nAtenție: datele existente vor fi ÎNLOCUITE complet.')) return;
+                        entriesByDate = imported;
+                        saveEntries();
+                        renderAll();
+                        showToast(total + ' înregistrări importate cu succes');
+                    } catch (err) {
+                        showToast('Eroare la parsare: ' + err.message);
+                    }
+                };
+                reader.onerror = function () { showToast('Eroare la citirea fișierului'); };
+                reader.readAsText(file);
+                ev.target.value = '';
+            });
+
+            // =========================================================
+            // START
+            // =========================================================
+            renderAll();
+        })();
+    </script>
+</body>
+</html>
